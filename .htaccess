@@ -1,0 +1,15 @@
+RewriteEngine On
+
+# Ensure Authorization header is available to PHP under Apache
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Allow existing files/directories
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Route everything to front controller
+RewriteRule ^ index.php [L]
+php_value display_errors On
+php_value date.timezone Asia/Jakarta
