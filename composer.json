@@ -5,7 +5,9 @@
     "require": {
         "php": ">=8.1",
         "ext-pdo": "*",
-        "ext-pdo_mysql": "*"
+        "ext-pdo_mysql": "*",
+        "ext-mysqli": "*",
+        "ext-gd": "*"
     },
     "autoload": {
         "psr-4": {
@@ -14,7 +16,8 @@
     },
     "config": {
         "optimize-autoloader": true,
-        "prefer-stable": true,
-        "sort-packages": true
+        "allow-plugins": {
+            "kylekatarnls/update-helper": true
+        }
     }
 }
