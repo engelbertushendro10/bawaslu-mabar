@@ -3,12 +3,21 @@ declare(strict_types=1);
 
 return [
 
+    // 'db' => [
+    //     'host' => getenv('DB_HOST') ?: getenv('MYSQLHOST') ?: 'localhost',
+    //     'port' => (int)(getenv('DB_PORT') ?: getenv('MYSQLPORT') ?: 3306),
+    //     'name' => getenv('DB_NAME') ?: getenv('MYSQLDATABASE') ?: 'bawaslu_db',
+    //     'user' => getenv('DB_USER') ?: getenv('MYSQLUSER') ?: 'root',
+    //     'pass' => getenv('DB_PASS') ?: getenv('MYSQLPASSWORD') ?: '',
+    //     'charset' => 'utf8mb4'
+    // ],
     'db' => [
-        'host' => getenv('DB_HOST') ?: getenv('MYSQLHOST') ?: 'localhost',
-        'port' => (int)(getenv('DB_PORT') ?: getenv('MYSQLPORT') ?: 3306),
-        'name' => getenv('DB_NAME') ?: getenv('MYSQLDATABASE') ?: 'bawaslu_db',
-        'user' => getenv('DB_USER') ?: getenv('MYSQLUSER') ?: 'root',
-        'pass' => getenv('DB_PASS') ?: getenv('MYSQLPASSWORD') ?: '',
+        // getenv akan membaca variabel otomatis dari Railway
+        'host' => getenv('MYSQLHOST') ?: 'crossover.proxy.rlwy.net',
+        'port' => getenv('MYSQLPORT') ?: 38559,
+        'user' => getenv('MYSQLUSER') ?: 'root',
+        'pass' => getenv('MYSQLPASSWORD') ?: 'knnvcsYRZfZoDjktpNumTzFrAQEzjJCy',
+        'name' => getenv('MYSQLDATABASE') ?: 'railway',
         'charset' => 'utf8mb4'
     ],
     'app' => [
