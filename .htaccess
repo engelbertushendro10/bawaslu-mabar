@@ -11,5 +11,5 @@ RewriteRule ^ - [L]
 
 # Route everything to front controller
 RewriteRule ^ index.php [L]
-php_value display_errors On
-php_value date.timezone Asia/Jakarta
+# php_value display_errors On
+# php_value date.timezone Asia/Jakarta
