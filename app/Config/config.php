@@ -4,16 +4,16 @@ declare(strict_types=1);
 return [
 
     'db' => [
-        'host' => 'sql100.infinityfree.com',
-        'port' => 3306,
-        'name' => 'if0_41610611_bws', 
-        'user' => 'if0_41610611',
-        'pass' => 'jsx16101577', // Gunakan password asli Anda
+        'host' => getenv('DB_HOST') ?: getenv('MYSQLHOST') ?: 'localhost',
+        'port' => (int)(getenv('DB_PORT') ?: getenv('MYSQLPORT') ?: 3306),
+        'name' => getenv('DB_NAME') ?: getenv('MYSQLDATABASE') ?: 'bawaslu_db',
+        'user' => getenv('DB_USER') ?: getenv('MYSQLUSER') ?: 'root',
+        'pass' => getenv('DB_PASS') ?: getenv('MYSQLPASSWORD') ?: '',
         'charset' => 'utf8mb4'
     ],
     'app' => [
-        'url' => 'https://absensi-bws.great-site.net',
-        'name' => 'Bawaslu Mabar Absensi'
+        'url' => getenv('APP_URL') ?: 'http://localhost:8080',
+        'name' => getenv('APP_NAME') ?: 'Bawaslu Mabar Absensi'
     ],
     'security' => [
         'admin_session_key' => 'admin_user_id',
@@ -21,4 +21,3 @@ return [
         'api_token_ttl_days' => 30,
     ],
 ];
-
