@@ -16,6 +16,8 @@ use App\Models\GeofenceRepository;
 final class AttendanceEventsController
 {
     private const TYPES = ['checkin', 'checkout'];
+    private const REQUIRED_MODEL = 'mobilefacenet_192_v1';
+    private const MIN_SAMPLES = 3;
 
     public function ingest(): void
     {
@@ -43,11 +45,11 @@ final class AttendanceEventsController
             }
             throw $e;
         }
-        if (count($samples) === 0) {
+        if (count($samples) < self::MIN_SAMPLES) {
             Response::json(['ok' => false, 'error' => 'no_face_enrolled'], 409);
         }
         $faceModel = (string) ($samples[0]['model'] ?? '');
-        if ($faceModel !== 'mobilefacenet_192_v1') {
+        if ($faceModel !== self::REQUIRED_MODEL) {
             Response::json([
                 'ok' => false,
                 'error' => 'face_model_unsupported',

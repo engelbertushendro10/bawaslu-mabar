@@ -11,6 +11,9 @@ use App\Models\FaceRepository;
 
 final class FaceController
 {
+    private const REQUIRED_MODEL = 'mobilefacenet_192_v1';
+    private const MIN_SAMPLES = 3;
+
     public function me(): void
     {
         $user = ApiAuth::requireUser();
@@ -18,6 +21,7 @@ final class FaceController
             $repo = new FaceRepository();
             $samples = $repo->listSamplesForUser((int) $user['id']);
             $model = $samples[0]['model'] ?? null;
+            $sampleCount = count($samples);
         } catch (\PDOException $e) {
             if ($this->isMissingTable($e, 'user_face_embeddings')) {
                 Response::json([
@@ -30,9 +34,9 @@ final class FaceController
         }
         Response::json([
             'ok' => true,
-            'enrolled' => count($samples) > 0,
+            'enrolled' => $sampleCount >= self::MIN_SAMPLES && $model === self::REQUIRED_MODEL,
             'model' => $model,
-            'sample_count' => count($samples),
+            'sample_count' => $sampleCount,
         ]);
     }
 
@@ -44,7 +48,7 @@ final class FaceController
         $embeddingArray = Request::input('embedding');
         $embeddingsB64 = Request::input('embeddings_b64');
 
-        if ($model !== 'mobilefacenet_192_v1') {
+        if ($model !== self::REQUIRED_MODEL) {
             Response::json([
                 'ok' => false,
                 'error' => 'face_model_unsupported',
