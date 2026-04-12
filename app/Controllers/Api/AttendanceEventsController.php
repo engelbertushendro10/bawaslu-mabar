@@ -16,8 +16,11 @@ use App\Models\GeofenceRepository;
 final class AttendanceEventsController
 {
     private const TYPES = ['checkin', 'checkout'];
-    private const REQUIRED_MODEL = 'mobilefacenet_192_v1';
     private const MIN_SAMPLES = 3;
+    private const MODEL_DIMS = [
+        'mobilefacenet_192_v1' => 192,
+        'arcface_112_v1' => 512,
+    ];
 
     public function ingest(): void
     {
@@ -49,14 +52,14 @@ final class AttendanceEventsController
             Response::json(['ok' => false, 'error' => 'no_face_enrolled'], 409);
         }
         $faceModel = (string) ($samples[0]['model'] ?? '');
-        if ($faceModel !== self::REQUIRED_MODEL) {
+        $expectedDims = self::MODEL_DIMS[$faceModel] ?? null;
+        if ($expectedDims === null) {
             Response::json([
                 'ok' => false,
                 'error' => 'face_model_unsupported',
                 'message' => 'Model wajah lama terdeteksi. Silakan daftar ulang wajah.',
             ], 409);
         }
-        $expectedDims = 192;
         $serverEmbeddings = [];
         foreach ($samples as $s) {
             $emb = Face::fromBytesLittleEndian((string) $s['embedding']);
@@ -72,7 +75,7 @@ final class AttendanceEventsController
 
         // Strict default; override via app/Config/.env -> FACE_THRESHOLD
         // With proper face-embedding models (e.g., MobileFaceNet), a threshold around 0.90–0.95 is typically strict.
-        $threshold = (float) (getenv('FACE_THRESHOLD') ?: '0.90');
+        $threshold = $this->thresholdForModel($faceModel);
         $tz = new \DateTimeZone(getenv('APP_TIMEZONE') ?: 'Asia/Jakarta');
 
         $eventRepo = new AttendanceEventRepository();
@@ -267,6 +270,14 @@ final class AttendanceEventsController
             return null;
         }
         return null;
+    }
+
+    private function thresholdForModel(string $model): float
+    {
+        if ($model === 'arcface_112_v1') {
+            return (float) (getenv('FACE_THRESHOLD_ARCFACE') ?: getenv('FACE_THRESHOLD') ?: '0.35');
+        }
+        return (float) (getenv('FACE_THRESHOLD_MOBILE') ?: getenv('FACE_THRESHOLD') ?: '0.90');
     }
 
     private function applyToAttendance(

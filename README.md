@@ -16,6 +16,8 @@ DB_NAME=backend_absensi_bawaslu_mabar
 DB_USER=root
 DB_PASS=
 FACE_THRESHOLD=0.92
+FACE_THRESHOLD_MOBILE=0.92
+FACE_THRESHOLD_ARCFACE=0.35
 ```
 
 ## 3) Admin Dashboard
@@ -31,12 +33,16 @@ FACE_THRESHOLD=0.92
 - `GET /api/v1/me` (Bearer token)
 - `GET /api/v1/config/geofence`
 - `GET /api/v1/face/me` (Bearer token)
-- `POST /api/v1/face/enroll` -> `{ model?, embedding_b64 }`
+- `POST /api/v1/face/enroll`
+  - Disarankan (sesuai flow Android): `{ model: "mobilefacenet_192_v1" | "arcface_112_v1", embeddings_b64: ["...","...","..."] }` (minimal 3 sample)
+  - Legacy (masih didukung): `{ model?, embedding_b64 }`
 - `POST /api/v1/attendance/checkin` -> `{ lat, lng }`
 - `POST /api/v1/attendance/checkout` -> `{ lat, lng }`
 - `GET /api/v1/attendance/today`
 - `GET /api/v1/attendance/history?from_date=YYYY-MM-DD&to_date=YYYY-MM-DD`
-- `POST /api/v1/attendance/events` -> offline sync batch
+- `POST /api/v1/attendance/events` -> online/offline ingest (batch)
+  - Body: `{ device_id: "...", events: [{ event_id, type: "checkin|checkout", client_time(ISO8601), lat, lng, accuracy_m?, embedding_b64 }] }`
+  - Response: `{ ok: true, results: [{ event_id, status: "accepted|rejected|duplicate", reason?, in_radius?, distance_m?, face_score?, applied? }] }`
 - `POST /api/v1/leave/request` -> `{ type, start_date, end_date, reason? }`
 - `GET /api/v1/leave/mine`
 

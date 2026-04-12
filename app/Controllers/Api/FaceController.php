@@ -11,8 +11,11 @@ use App\Models\FaceRepository;
 
 final class FaceController
 {
-    private const REQUIRED_MODEL = 'mobilefacenet_192_v1';
     private const MIN_SAMPLES = 3;
+    private const MODEL_DIMS = [
+        'mobilefacenet_192_v1' => 192,
+        'arcface_112_v1' => 512,
+    ];
 
     public function me(): void
     {
@@ -34,7 +37,7 @@ final class FaceController
         }
         Response::json([
             'ok' => true,
-            'enrolled' => $sampleCount >= self::MIN_SAMPLES && $model === self::REQUIRED_MODEL,
+            'enrolled' => $sampleCount >= self::MIN_SAMPLES && $this->isSupportedModel($model),
             'model' => $model,
             'sample_count' => $sampleCount,
         ]);
@@ -48,7 +51,8 @@ final class FaceController
         $embeddingArray = Request::input('embedding');
         $embeddingsB64 = Request::input('embeddings_b64');
 
-        if ($model !== self::REQUIRED_MODEL) {
+        $expectedDims = self::MODEL_DIMS[$model] ?? null;
+        if ($expectedDims === null) {
             Response::json([
                 'ok' => false,
                 'error' => 'face_model_unsupported',
@@ -61,8 +65,8 @@ final class FaceController
             foreach ($embeddingsB64 as $b64) {
                 $embedding = Face::parseEmbedding($b64, null);
                 $dims = count($embedding);
-                if ($dims !== 192) {
-                    Response::json(['ok' => false, 'error' => 'validation', 'message' => 'embedding dims harus 192'], 422);
+                if ($dims !== $expectedDims) {
+                    Response::json(['ok' => false, 'error' => 'validation', 'message' => "embedding dims harus $expectedDims"], 422);
                 }
                 $bytesList[] = Face::toBytesLittleEndian($embedding);
             }
@@ -72,8 +76,8 @@ final class FaceController
             if ($dims < 16) {
                 Response::json(['ok' => false, 'error' => 'validation', 'message' => 'embedding tidak valid'], 422);
             }
-            if ($dims !== 192) {
-                Response::json(['ok' => false, 'error' => 'validation', 'message' => 'embedding dims harus 192'], 422);
+            if ($dims !== $expectedDims) {
+                Response::json(['ok' => false, 'error' => 'validation', 'message' => "embedding dims harus $expectedDims"], 422);
             }
             $bytesList[] = Face::toBytesLittleEndian($embedding);
         }
@@ -96,12 +100,17 @@ final class FaceController
             throw $e;
         }
 
-        Response::json(['ok' => true, 'enrolled' => true, 'model' => $model, 'sample_count' => count($bytesList)]);
+        Response::json(['ok' => true, 'enrolled' => true, 'model' => $model, 'dims' => $expectedDims, 'sample_count' => count($bytesList)]);
     }
 
     private function isMissingTable(\PDOException $e, string $table): bool
     {
         $msg = strtolower($e->getMessage());
         return str_contains($msg, "table") && str_contains($msg, strtolower($table)) && str_contains($msg, "doesn't exist");
+    }
+
+    private function isSupportedModel(?string $model): bool
+    {
+        return $model !== null && isset(self::MODEL_DIMS[$model]);
     }
 }
