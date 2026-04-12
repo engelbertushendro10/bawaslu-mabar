@@ -16,7 +16,6 @@ use App\Models\GeofenceRepository;
 final class AttendanceEventsController
 {
     private const TYPES = ['checkin', 'checkout'];
-    private const MIN_SAMPLES = 3;
     private const MODEL_DIMS = [
         'mobilefacenet_192_v1' => 192,
         'arcface_112_v1' => 512,
@@ -48,7 +47,7 @@ final class AttendanceEventsController
             }
             throw $e;
         }
-        if (count($samples) < self::MIN_SAMPLES) {
+        if (count($samples) < $this->minSamples()) {
             Response::json(['ok' => false, 'error' => 'no_face_enrolled'], 409);
         }
         $faceModel = (string) ($samples[0]['model'] ?? '');
@@ -104,6 +103,15 @@ final class AttendanceEventsController
     {
         $msg = strtolower($e->getMessage());
         return str_contains($msg, "table") && str_contains($msg, strtolower($table)) && str_contains($msg, "doesn't exist");
+    }
+
+    private function minSamples(): int
+    {
+        // Default compatible. Override in app/Config/.env via FACE_MIN_SAMPLES.
+        $v = (int) (getenv('FACE_MIN_SAMPLES') ?: '3');
+        if ($v < 1) $v = 1;
+        if ($v > 8) $v = 8;
+        return $v;
     }
 
     /**

@@ -18,6 +18,7 @@ DB_PASS=
 FACE_THRESHOLD=0.92
 FACE_THRESHOLD_MOBILE=0.92
 FACE_THRESHOLD_ARCFACE=0.35
+FACE_MIN_SAMPLES=5
 ```
 
 ## 3) Admin Dashboard
@@ -34,7 +35,7 @@ FACE_THRESHOLD_ARCFACE=0.35
 - `GET /api/v1/config/geofence`
 - `GET /api/v1/face/me` (Bearer token)
 - `POST /api/v1/face/enroll`
-  - Disarankan (sesuai flow Android): `{ model: "mobilefacenet_192_v1" | "arcface_112_v1", embeddings_b64: ["...","...","..."] }` (minimal 3 sample)
+  - Disarankan (sesuai flow Android): `{ model: "mobilefacenet_192_v1" | "arcface_112_v1", embeddings_b64: ["...","...","..."] }` (minimal sesuai `FACE_MIN_SAMPLES`, default 3)
   - Legacy (masih didukung): `{ model?, embedding_b64 }`
 - `POST /api/v1/attendance/checkin` -> `{ lat, lng }`
 - `POST /api/v1/attendance/checkout` -> `{ lat, lng }`

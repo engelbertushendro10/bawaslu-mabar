@@ -11,7 +11,6 @@ use App\Models\FaceRepository;
 
 final class FaceController
 {
-    private const MIN_SAMPLES = 3;
     private const MODEL_DIMS = [
         'mobilefacenet_192_v1' => 192,
         'arcface_112_v1' => 512,
@@ -35,9 +34,10 @@ final class FaceController
             }
             throw $e;
         }
+        $minSamples = $this->minSamples();
         Response::json([
             'ok' => true,
-            'enrolled' => $sampleCount >= self::MIN_SAMPLES && $this->isSupportedModel($model),
+            'enrolled' => $sampleCount >= $minSamples && $this->isSupportedModel($model),
             'model' => $model,
             'sample_count' => $sampleCount,
         ]);
@@ -107,6 +107,15 @@ final class FaceController
     {
         $msg = strtolower($e->getMessage());
         return str_contains($msg, "table") && str_contains($msg, strtolower($table)) && str_contains($msg, "doesn't exist");
+    }
+
+    private function minSamples(): int
+    {
+        // Default compatible. Override in app/Config/.env via FACE_MIN_SAMPLES.
+        $v = (int) (getenv('FACE_MIN_SAMPLES') ?: '3');
+        if ($v < 1) $v = 1;
+        if ($v > 8) $v = 8;
+        return $v;
     }
 
     private function isSupportedModel(?string $model): bool
